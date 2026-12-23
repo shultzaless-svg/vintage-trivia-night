@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Did Ya Know? | Live Trivia</title><style>body{margin:0;background:#284b47;color:#322921;font:19px Georgia,serif}main{max-width:1000px;margin:16px auto;background:#f4e6c8;border:9px double #ae8241;padding:clamp(14px,4vw,35px);min-height:85vh}h1{text-align:center;color:#763648;font-size:clamp(34px,6vw,60px);margin:6px}.subtitle{text-align:center;letter-spacing:3px}.panel{background:#fff9e9;border:2px solid #c9aa72;padding:18px;margin:15px 0}.flex{display:flex;flex-wrap:wrap;align-items:center;gap:10px}button,input{font:inherit;padding:11px;border-radius:5px;border:1px solid #aa987e;max-width:100%}button{background:#255b58;color:white;cursor:pointer;border:0}button.alt{background:#763648}button:disabled{opacity:.5}.hide{display:none!important}.question{text-align:center;font-size:clamp(26px,4vw,42px);padding:30px 10px}.answer{text-align:center;color:#255b58;font-size:30px;border-top:2px solid #b28c4a;padding:20px}.score{display:inline-block;background:#e8d8b4;padding:10px;margin:5px}.entry{border-bottom:1px solid #ddc9a9;padding:10px}.muted{font-size:14px;color:#65594c}#reply{width:min(100%,520px)}#status{padding:10px;background:#e7d7b1}@media(max-width:600px){main{margin:3px;border-width:5px}}</style></head><body><main><h1>✦ Did Ya' Know? ✦</h1><p class="subtitle">THE VINTAGE TRIVIA SOCIAL · 150 QUESTIONS</p><p id="status">Connecting…</p><section id="lobby" class="panel hide"><h2>Join the fun</h2><div class="flex"><button id="create">Host a game</button><input id="room" placeholder="Room code" maxlength="6"><input id="name" placeholder="Your name" maxlength="24"><input id="team" placeholder="Team name" maxlength="24"><button id="join" class="alt">Join a team</button></div></section><section id="game" class="hide"><div class="panel"><div class="flex"><b>Room: <span id="code"></span></b><span id="role"></span><button id="copy">Copy invitation link</button></div><div id="scores"></div></div><div class="panel"><p><b id="cat">Ready</b> · <span id="number"></span></p><div id="question" class="question">Waiting for host.</div><div id="answer" class="answer hide"></div><div id="hostArea" class="hide"><button id="next">Start game</button><button id="reveal" class="alt">Reveal answer</button><h3>Team answers</h3><div id="entries"></div></div><div id="playerArea" class="hide"><input id="reply" placeholder="Your team's answer" maxlength="180"><button id="send">Submit answer</button><p id="feedback" class="muted"></p></div></div></section></main><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script>
+const config={"apiKey": "AIzaSyBLdNqM5-phuI_hKV_u7akmQxi40ILHKJ4", "authDomain": "vintage-trivia-night.firebaseapp.com", "databaseURL": "https://vintage-trivia-night-default-rtdb.firebaseio.com", "projectId": "vintage-trivia-night", "appId": "1:434848577615:web:63dff79a5d2a17c2a0523a"};
+const cards=[[1,"Music","Who was nicknamed the King of Rock and Roll?","Elvis Presley"],[2,"History","What year did humans first land on the Moon?","1969"],[3,"TV","What was Lucy Ricardo's husband's name?","Ricky Ricardo"],[4,"Science","Which planet is closest to the Sun?","Mercury"],[5,"Florida","What Florida city is called the Magic City?","Miami"],[6,"Movies","What film features Dorothy and the Yellow Brick Road?","The Wizard of Oz"],[7,"Food","What nut is used in marzipan?","Almond"],[8,"Music","Which singer made Respect a signature hit in 1967?","Aretha Franklin"],[9,"History","In which ocean did Titanic sink?","Atlantic Ocean"],[10,"Survival","What number should you call for emergencies in the U.S.?","911"],[11,"TV","What talking horse starred in a 1960s sitcom?","Mister Ed"],[12,"Science","What gas do plants absorb during photosynthesis?","Carbon dioxide"],[13,"Advertising","Which company used the slogan Think Different?","Apple"],[14,"Florida","Which Florida city hosts the Daytona 500?","Daytona Beach"],[15,"Music","Which band recorded Hotel California?","Eagles"],[16,"Bizarre History","What 1835 newspaper hoax claimed creatures lived on the Moon?","Great Moon Hoax"],[17,"Movies","Which 1984 film follows a team catching ghosts in New York?","Ghostbusters"],[18,"Sports History","Who was disqualified from the 1904 Olympic marathon after riding in a car?","Fred Lorz"],[19,"Food","What is the main ingredient of guacamole?","Avocado"],[20,"TV","What family lived at 1313 Mockingbird Lane?","The Munsters"],[21,"Music","Who recorded American Pie in 1971?","Don McLean"],[22,"Florida","What national park is famous for Florida's wetlands and alligators?","Everglades National Park"],[23,"Survival","What should you do if your carbon monoxide alarm sounds?","Get outside, call 911, and stay out until responders say it is safe"],[24,"History","Which civilization built Machu Picchu?","Inca"],[25,"Science","What instrument measures atmospheric pressure?","Barometer"],[26,"Music","Which group sang My Girl in 1964?","The Temptations"],[27,"TV","What was the spaceship called in Lost in Space?","Jupiter 2"],[28,"History","Who was the first U.S. president?","George Washington"],[29,"Florida","Which city hosts the Winter Park Sidewalk Art Festival?","Winter Park"],[30,"Food","What rice variety is traditionally used in risotto?","Arborio"],[31,"Classic TV","Which prime-time soap made Who shot J.R.? a national mystery?","Dallas"],[32,"Science","What is the hardest naturally occurring mineral?","Diamond"],[33,"Movies","Who directed Jaws in 1975?","Steven Spielberg"],[34,"Music","What group recorded Stayin' Alive?","Bee Gees"],[35,"History","What was the first artificial satellite called?","Sputnik 1"],[36,"Florida","What city is near the Kennedy Space Center?","Cape Canaveral"],[37,"Survival","What does CPR stand for?","Cardiopulmonary resuscitation"],[38,"Advertising","What candy melts in your mouth, not in your hand?","M&M's"],[39,"TV","Which sitcom featured Archie Bunker?","All in the Family"],[40,"Bizarre","What flightless New Zealand bird shares a name with a fruit?","Kiwi"],[41,"Music","Who recorded Jolene?","Dolly Parton"],[42,"Florida History","Which town founded by formerly enslaved people was incorporated in 1887?","Eatonville"],[43,"Science","What is the largest organ of the human body?","Skin"],[44,"Florida","Which island near Fort Myers is known for shelling and the Bailey-Matthews National Shell Museum?","Sanibel Island"],[45,"Movies","Which 1976 film features boxer Rocky Balboa?","Rocky"],[46,"History","What document begins We the People?","U.S. Constitution"],[47,"TV","What detective said Just one more thing?","Columbo"],[48,"Food","What bean is the base of hummus?","Chickpea"],[49,"Music","Who sang I Will Survive?","Gloria Gaynor"],[50,"Survival","What should you do when you hear thunder outdoors?","Seek shelter in a substantial building or hard-topped vehicle"],[51,"Music","Which 1971 Marvin Gaye album includes the title track What's Going On?","What's Going On"],[52,"TV","What show featured the fictional town of Mayberry?","The Andy Griffith Show"],[53,"Florida","What city hosts Art Deco Weekend in South Beach?","Miami Beach"],[54,"History","Whose expedition completed the first circumnavigation of Earth?","Ferdinand Magellan's expedition"],[55,"Science","What is the chemical formula for water?","H2O"],[56,"Movies","Which 1990 movie follows a child accidentally left home at Christmas?","Home Alone"],[57,"Food","What is sauerkraut made from?","Cabbage"],[58,"Music","Which band recorded Bohemian Rhapsody?","Queen"],[59,"Inventions","What fastener was inspired by burrs on a dog's fur?","Velcro"],[60,"TV","What was the boat called on Gilligan's Island?","S.S. Minnow"],[61,"Florida","What Florida city has the Castillo de San Marcos?","St. Augustine"],[62,"History","Which document did King John seal in 1215?","Magna Carta"],[63,"Survival","If you smell natural gas indoors, should you use light switches?","No; leave and call for help outside"],[64,"Advertising","Which cereal has Snap, Crackle and Pop?","Rice Krispies"],[65,"Music","Who released Like a Virgin in 1984?","Madonna"],[66,"Science","What element has atomic number 79?","Gold"],[67,"Movies","Who played Mrs. Doubtfire?","Robin Williams"],[68,"Florida","What is Florida's state bird?","Northern mockingbird"],[69,"TV","What sitcom was set at a radio station in Cincinnati?","WKRP in Cincinnati"],[70,"History","What was the first permanent English settlement in North America?","Jamestown"],[71,"Food","What spice colors traditional paella yellow?","Saffron"],[72,"Music","Who sang Saving All My Love for You?","Whitney Houston"],[73,"Bizarre","Which continent has no native land snakes?","Antarctica"],[74,"Sports","What sport uses love and deuce?","Tennis"],[75,"History","Which amendment was ratified in 1919 and established Prohibition in 1920?","Eighteenth Amendment"],[76,"Classic TV","What was the ranch on Bonanza called?","Ponderosa"],[77,"Music","Which Adele album featured Rolling in the Deep?","21"],[78,"Science","What metal has chemical symbol W?","Tungsten"],[79,"Advertising","What antacid used Plop plop fizz fizz?","Alka-Seltzer"],[80,"History","What U.S. purchase was nicknamed Seward's Folly?","Alaska Purchase"],[81,"Comics","What newspaper employed Peter Parker?","Daily Bugle"],[82,"Music Mysteries","What Los Angeles music hub became the subject of CIA conspiracy theories?","Laurel Canyon"],[83,"Food","What thin pastry is used in baklava?","Phyllo"],[84,"Sports","Which country hosted and won the first FIFA World Cup in 1930?","Uruguay"],[85,"Music","What is Lady Gaga's birth name?","Stefani Germanotta"],[86,"Florida","What city is home to the Dalí Museum?","St. Petersburg"],[87,"Inventions","Who invented the first commercially successful dishwasher?","Josephine Cochrane"],[88,"TV","What was the original Star Trek starship called?","USS Enterprise"],[89,"Bizarre History","What beverage flooded a London neighborhood in 1814?","Beer"],[90,"Movies","Who played Beetlejuice in 1988?","Michael Keaton"],[91,"Survival","What should you do if someone is touching a live electrical source?","Do not touch them; disconnect power if safe and call emergency services"],[92,"Music","What Swedish group recorded Dancing Queen?","ABBA"],[93,"History","What stone helped decipher Egyptian hieroglyphs?","Rosetta Stone"],[94,"Catchphrases","Who shouted Yabba-dabba-doo?","Fred Flintstone"],[95,"Florida","What highway connects mainland Florida to Key West?","Overseas Highway"],[96,"TV","What coffee shop was featured in Friends?","Central Perk"],[97,"Space","Which planet rotates almost on its side?","Uranus"],[98,"Food","What French dessert has a caramelized sugar crust?","Crème brûlée"],[99,"Bizarre History","What Canadian city suffered a harbor explosion in 1917?","Halifax"],[100,"Music","What Michael Jackson album featured the famous zombie music video?","Thriller"],[101,"Classic TV","What TV comedy featured Laverne DeFazio?","Laverne & Shirley"],[102,"Bizarre History","What 1952 London disaster killed thousands amid pollution?","Great Smog of London"],[103,"Music","Who was the Queen of Disco?","Donna Summer"],[104,"Florida","What Florida attraction features sculptures carved from coral limestone?","Coral Castle"],[105,"Movies","What 1994 movie features a box of chocolates metaphor?","Forrest Gump"],[106,"Science","What is the only mammal capable of sustained flight?","Bat"],[107,"Advertising","What chain asked Where's the beef?","Wendy's"],[108,"History","What 1920s scandal involved leasing federal oil reserves?","Teapot Dome scandal"],[109,"Music","What band released The Dark Side of the Moon?","Pink Floyd"],[110,"Survival","What does O mean in the lost-person acronym STOP?","Observe"],[111,"TV","What company employed Michael Scott?","Dunder Mifflin"],[112,"Food","What spice is made from dried tropical flower buds?","Cloves"],[113,"History","What ship carried Charles Darwin on his voyage?","HMS Beagle"],[114,"Music","Who was born Farrokh Bulsara?","Freddie Mercury"],[115,"Florida","What city hosts the Gasparilla pirate celebration?","Tampa"],[116,"Entertainment","What detective lived at 221B Baker Street?","Sherlock Holmes"],[117,"Bizarre","What sea creature has three hearts and blue blood?","Octopus"],[118,"Classic TV","What sitcom featured housekeeper Alice Nelson?","The Brady Bunch"],[119,"Inventions","What stationery product came from a weak reusable adhesive?","Post-it Notes"],[120,"Sports","Who declared I am the greatest?","Muhammad Ali"],[121,"Movies","What 1985 movie featured a time-traveling DeLorean?","Back to the Future"],[122,"Survival","During a tornado warning, where should you shelter inside a house?","Interior room on the lowest floor away from windows"],[123,"Music","Who released Jagged Little Pill in 1995?","Alanis Morissette"],[124,"Medical History","What disease was identified after a 1976 American Legion convention outbreak?","Legionnaires' disease"],[125,"Catchphrases","Who said What's up Doc?","Bugs Bunny"],[126,"Classic TV","What prime-time soap centered on the Carrington family?","Dynasty"],[127,"Science","What animal has fingerprints similar to humans?","Koala"],[128,"Music","Who recorded What's Love Got to Do with It?","Tina Turner"],[129,"History","What 1911 theft made the Mona Lisa internationally famous?","Its theft from the Louvre"],[130,"Florida","What city hosts the Florida Strawberry Festival?","Plant City"],[131,"Advertising","What cereal mascot says They're Gr-r-reat!?","Tony the Tiger"],[132,"Movies","What 1993 movie features a dinosaur theme park?","Jurassic Park"],[133,"Food","What Japanese dish features vinegared rice?","Sushi"],[134,"Music Secrets","Which band was named for an English agricultural pioneer associated with the seed drill?","Jethro Tull"],[135,"Bizarre History","What 1938 radio drama prompted reports of Martian invasion panic?","The War of the Worlds"],[136,"Survival","If your clothes catch fire, what should you do?","Stop drop and roll"],[137,"TV","What town is home to The Simpsons?","Springfield"],[138,"Sports","Who was the first woman to officially win the Boston Marathon in 1972?","Nina Kuscsik"],[139,"Florida","What Florida town is known for sponge-diving?","Tarpon Springs"],[140,"Music","Who released Purple Rain in 1984?","Prince"],[141,"Advertising","What brand used Just Do It?","Nike"],[142,"History","What 1971 publication exposed a classified history of the Vietnam War?","Pentagon Papers"],[143,"Science","Which planet has the Great Red Spot?","Jupiter"],[144,"Entertainment","What game show has contestants buy vowels?","Wheel of Fortune"],[145,"Music History","Who recorded Ring of Fire in 1963 after Anita Carter first recorded it?","Johnny Cash"],[146,"Florida","What city is famous for free-roaming chickens and roosters?","Key West"],[147,"Music","Who was the Godfather of Soul?","James Brown"],[148,"History","Which constitutional amendment ratified in 1920 prohibited denying voting rights based on sex?","Nineteenth Amendment"],[149,"Movies","What 1982 sci-fi movie features light cycles?","Tron"],[150,"Entertainment","What 1980 horror film features Here's Johnny!?","The Shining"]];
+const $=id=>document.getElementById(id);
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+const status=message=>$('status').textContent=message;
+const clean=value=>String(value||'').trim().slice(0,180);
+const teamKey=value=>encodeURIComponent(value).replace(/\./g,'%2E');
+const safe=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let db,uid,roomId,roomRef,host=false,team='',player='',state=null;
+let lastQuestionIndex=null;
+async function init(){
+  try{
+    firebase.initializeApp(config);
+    db=firebase.database();
+    uid=(await firebase.auth().signInAnonymously()).user.uid;
+    const r=new URL(location.href).searchParams.get('room');
+    if(r)$('room').value=r.toUpperCase();
+    show('lobby',true);status('Ready to play.');
+  }catch(e){status('Firebase error: '+e.message)}
+}
+function watch(){
+  roomRef=db.ref('triviaRooms/'+roomId);
+  roomRef.on('value',snap=>{
+    state=snap.val();
+    if(!state){status('Room not available.');return}
+    render();
+  },err=>status('Database error: '+err.message));
+  show('lobby',false);show('game',true);
+  show('hostArea',host);show('playerArea',!host);
+  $('code').textContent=roomId;
+  $('role').textContent=host?'HOST':'TEAM: '+team;
+  status('Live room connected.');
+}
+$('create').onclick=async()=>{
+  try{
+    host=true;roomId=Math.random().toString(36).slice(2,8).toUpperCase();
+    await db.ref('triviaRooms/'+roomId).set({hostUid:uid,idx:-1,phase:'waiting',created:firebase.database.ServerValue.TIMESTAMP});
+    watch();
+  }catch(e){status('Create error: '+e.message)}
+};
+$('join').onclick=async()=>{
+  try{
+    roomId=clean($('room').value).toUpperCase();
+    team=clean($('team').value).slice(0,24);player=clean($('name').value).slice(0,24);
+    if(!/^[A-Z0-9]{6}$/.test(roomId)||!team||!player)throw Error('Enter room code, name and team.');
+    if(!(await db.ref('triviaRooms/'+roomId+'/hostUid').once('value')).exists())throw Error('Room not found');
+    host=false;
+    await db.ref('triviaRooms/'+roomId+'/members/'+uid).set({team,player});
+    watch();
+  }catch(e){status('Join error: '+e.message)}
+};
+function current(){return state&&state.idx>=0?cards[state.idx%cards.length]:null}
+function render(){
+  if(!state)return;
+  // Only clear when the question changes. Never clear while typing or on reveal.
+  if(!host&&state.idx>=0&&lastQuestionIndex!==state.idx){
+    $('reply').value='';
+    lastQuestionIndex=state.idx;
+  }
+  const c=current();
+  $('cat').textContent=c?c[1]:'Welcome';
+  $('number').textContent=c?'Card '+c[0]:'';
+  $('question').textContent=c?c[2]:'Waiting for host to begin.';
+  $('answer').textContent=c?'Answer: '+c[3]:'';
+  show('answer',!!c&&state.phase==='revealed');
+  show('reveal',!!c&&state.phase!=='revealed');
+  $('next').textContent=c?'Next question':'Start game';
+  $('send').disabled=!c||state.phase==='revealed';
+  $('scores').innerHTML=Object.entries(state.scores||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span class="score">'+safe(decodeURIComponent(k))+' · '+Number(v||0)+'</span>').join('')||'<p class="muted">Teams will appear after their first point.</p>';
+  const subs=state.submissions||{};
+  $('entries').innerHTML=Object.entries(subs).map(([id,v])=>'<div class="entry"><b>'+safe(v.team)+'</b>: '+safe(v.answer)+' ('+safe(v.player)+') <button data-uid="'+safe(id)+'" '+(v.awarded?'disabled':'')+'>'+(v.awarded?'Awarded':'Award +1')+'</button></div>').join('')||'<p>No submissions yet.</p>';
+  document.querySelectorAll('[data-uid]').forEach(button=>button.onclick=async()=>{
+    if(!host)return;
+    const id=button.getAttribute('data-uid'),v=subs[id];
+    if(!v||v.awarded)return;
+    try{
+      await roomRef.child('submissions/'+id+'/awarded').set(true);
+      await roomRef.child('scores/'+teamKey(v.team)).transaction(n=>(Number(n)||0)+1);
+    }catch(e){status('Score error: '+e.message)}
+  });
+  $('feedback').textContent=state.phase==='revealed'?'Round closed.':(subs[uid]?'Answer submitted.':'');
+}
+$('next').onclick=async()=>{
+  if(!host)return;
+  try{await roomRef.update({idx:(state.idx+1)%cards.length,phase:'question',submissions:null})}
+  catch(e){status('Next question error: '+e.message)}
+};
+$('reveal').onclick=async()=>{
+  if(host)try{await roomRef.child('phase').set('revealed')}catch(e){status(e.message)}
+};
+$('send').onclick=async()=>{
+  const answer=clean($('reply').value);
+  if(!answer||!current()||state.phase==='revealed')return;
+  try{
+    await roomRef.child('submissions/'+uid).set({team,player,answer,awarded:false});
+    $('feedback').textContent='Submitted!';
+  }catch(e){status('Submission error: '+e.message)}
+};
+$('copy').onclick=()=>{
+  const u=new URL(location.href);u.searchParams.set('room',roomId);
+  navigator.clipboard.writeText(u.href).then(()=>status('Invitation link copied.')).catch(()=>status('Share: '+u.href));
+};
+init();
+</script></body></html>
